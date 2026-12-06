@@ -56,11 +56,20 @@ public class AccountController : Controller
     public IActionResult Login() => View();
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(string email, string password, bool rememberMe = false)
     {
-        var result = await _signInManager.PasswordSignInAsync(email, password, rememberMe, lockoutOnFailure: false);
+        var result = await _signInManager.PasswordSignInAsync(
+            email, password, rememberMe, lockoutOnFailure: false);
+
         if (result.Succeeded)
         {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user is not null && await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                return RedirectToAction("Index", "Dashboard");
+            }
+
             return RedirectToAction("Index", "Home");
         }
 

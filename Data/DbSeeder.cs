@@ -21,8 +21,8 @@ public static class DbSeeder
         }
 
         // Seed a default Admin account for local development
-        const string adminEmail = "admin@rhago.local";
-        const string adminPassword = "AdminPassword123";
+        const string adminEmail = "admin@rhago.com";
+        const string adminPassword = "Admin123";
 
         var adminUser = await userManager.FindByEmailAsync(adminEmail);
         if (adminUser is null)
