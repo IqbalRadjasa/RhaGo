@@ -8,6 +8,7 @@
     ".NETCoreApp,Version=v11.0": {
       "RhaGo/1.0.0": {
         "dependencies": {
+          "Microsoft.AspNetCore.Identity.EntityFrameworkCore": "11.0.0",
           "Microsoft.EntityFrameworkCore.Design": "11.0.0",
           "Microsoft.EntityFrameworkCore.SqlServer": "11.0.0"
         },
@@ -21,6 +22,18 @@
             "assemblyVersion": "3.0.0.0",
             "fileVersion": "3.0.10.37104",
             "localPath": "Humanizer.dll"
+          }
+        }
+      },
+      "Microsoft.AspNetCore.Identity.EntityFrameworkCore/11.0.0": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "11.0.0"
+        },
+        "runtime": {
+          "lib/net11.0/Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll": {
+            "assemblyVersion": "11.0.0.0",
+            "fileVersion": "11.0.26.53018",
+            "localPath": "Microsoft.AspNetCore.Identity.EntityFrameworkCore.dll"
           }
         }
       },
@@ -829,6 +842,13 @@
       "sha512": "sha512-yZIhtw8sYuvsONzQbZxWpR60tMWYHXoo0DL6nyOqSFiU5POjBTSEyWFpTQtJEZuy+oqiYTXKXY/Mjx7KnqIQFw==",
       "path": "humanizer.core/3.0.10",
       "hashPath": "humanizer.core.3.0.10.nupkg.sha512"
+    },
+    "Microsoft.AspNetCore.Identity.EntityFrameworkCore/11.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bLVVop5J69qATJZVQZ+yxdHCEGpYD2xdwRB80zxhwu5YGZ72Axf4YfV2BMIFQo2Ta/sL/kebm3gZ2QyBkswMPQ==",
+      "path": "microsoft.aspnetcore.identity.entityframeworkcore/11.0.0",
+      "hashPath": "microsoft.aspnetcore.identity.entityframeworkcore.11.0.0.nupkg.sha512"
     },
     "Microsoft.Bcl.Cryptography/9.0.18": {
       "type": "package",

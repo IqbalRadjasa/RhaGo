@@ -1,10 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "BwuAi9F8518=",
+  "dgSpecHash": "FG8ecOpGas0=",
   "success": true,
   "projectFilePath": "D:\\Workspace\\projects\\RhaGo\\RhaGo.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Hi\\.nuget\\packages\\humanizer.core\\3.0.10\\humanizer.core.3.0.10.nupkg.sha512",
+    "C:\\Users\\Hi\\.nuget\\packages\\microsoft.aspnetcore.identity.entityframeworkcore\\11.0.0\\microsoft.aspnetcore.identity.entityframeworkcore.11.0.0.nupkg.sha512",
     "C:\\Users\\Hi\\.nuget\\packages\\microsoft.bcl.cryptography\\9.0.18\\microsoft.bcl.cryptography.9.0.18.nupkg.sha512",
     "C:\\Users\\Hi\\.nuget\\packages\\microsoft.build.framework\\18.9.6\\microsoft.build.framework.18.9.6.nupkg.sha512",
     "C:\\Users\\Hi\\.nuget\\packages\\microsoft.codeanalysis.analyzers\\5.9.0-1.26328.17\\microsoft.codeanalysis.analyzers.5.9.0-1.26328.17.nupkg.sha512",
