@@ -1,0 +1,57 @@
+@model IEnumerable<RhaGo.Models.Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products";
+}
+
+<div class="flex items-center justify-between mb-6">
+    <p class="text-sm text-slate-600">Manage catalog items, stock, and IDR pricing.</p>
+    <a asp-controller="Products" asp-action="Create"
+       class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+        + Add Product
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm ring-1 ring-slate-200 overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-slate-600 font-semibold">
+            <tr>
+                <th class="px-4 py-3">Product</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Price</th>
+                <th class="px-4 py-3">Stock</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+            @foreach (var item in Model)
+            {
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-slate-900">@item.Name</td>
+                    <td class="px-4 py-3 text-slate-600">@item.Category?.Name</td>
+                    <td class="px-4 py-3 text-slate-900">Rp @item.Price.ToString("N0")</td>
+                    <td class="px-4 py-3 text-slate-600">@item.Stock</td>
+                    <td class="px-4 py-3">
+                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium @(item.IsActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600")">
+                            @(item.IsActive ? "Active" : "Draft")
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        <a asp-controller="Products" asp-action="Edit" asp-route-id="@item.Id"
+                           class="inline-block rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                            Edit
+                        </a>
+                        <form asp-controller="Products" asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" onclick="return confirm('Delete this product?')"
+                                    class="rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-500">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

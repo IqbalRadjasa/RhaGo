@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206025633_AddIdentityUsers_and_AddCategories";
+    public override string LastMigrationId => "20261206072455_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -263,13 +263,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int?>("CategoryId")
+                b.Property<int>("CategoryId")
                     .HasColumnType("int");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<decimal>("Price")
                     .HasColumnType("decimal(18,2)");
@@ -337,9 +344,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("RhaGo.Models.Product", b =>
             {
-                b.HasOne("RhaGo.Models.Category", null)
+                b.HasOne("RhaGo.Models.Category", "Category")
                     .WithMany("Products")
-                    .HasForeignKey("CategoryId");
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Category");
             });
 
         modelBuilder.Entity("RhaGo.Models.Category", b =>

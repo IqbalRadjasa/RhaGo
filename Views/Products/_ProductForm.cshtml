@@ -1,0 +1,59 @@
+@model RhaGo.Models.Product
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="mb-4 text-sm text-red-600"></div>
+
+<form asp-controller="Products" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="space-y-4">
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div>
+        <label asp-for="Name" class="block text-sm font-medium text-slate-700"></label>
+        <input asp-for="Name" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <span asp-validation-for="Name" class="text-xs text-red-600"></span>
+    </div>
+
+    <div>
+        <label asp-for="CategoryId" class="block text-sm font-medium text-slate-700"></label>
+        <select asp-for="CategoryId" asp-items="ViewBag.CategoryId"
+                class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></select>
+        <span asp-validation-for="CategoryId" class="text-xs text-red-600"></span>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+            <label asp-for="Price" class="block text-sm font-medium text-slate-700">Price (IDR)</label>
+            <input asp-for="Price" type="number" step="0.01" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <span asp-validation-for="Price" class="text-xs text-red-600"></span>
+        </div>
+
+        <div>
+            <label asp-for="Stock" class="block text-sm font-medium text-slate-700"></label>
+            <input asp-for="Stock" type="number" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+            <span asp-validation-for="Stock" class="text-xs text-red-600"></span>
+        </div>
+    </div>
+
+    <div>
+        <label asp-for="Description" class="block text-sm font-medium text-slate-700"></label>
+        <textarea asp-for="Description" rows="3" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <input asp-for="IsActive" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+        <label asp-for="IsActive" class="text-sm text-slate-700">Active (visible to customers)</label>
+    </div>
+
+    <div class="pt-2 flex items-center gap-3">
+        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+            @(isEdit ? "Update Product" : "Save Product")
+        </button>
+        <a asp-controller="Products" asp-action="Index" class="text-sm text-slate-600 hover:text-slate-900">Cancel</a>
+    </div>
+</form>

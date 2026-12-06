@@ -6,17 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace RhaGo.Migrations;
 
 /// <inheritdoc />
-public partial class _20261206025633_AddIdentityUsers_and_AddCategories : Migration
+public partial class _20261206072455_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.AddColumn<int>(
-            name: "CategoryId",
-            table: "Products",
-            type: "int",
-            nullable: true);
-
         migrationBuilder.CreateTable(
             name: "AspNetRoles",
             columns: table => new
@@ -178,10 +172,29 @@ public partial class _20261206025633_AddIdentityUsers_and_AddCategories : Migrat
                     onDelete: ReferentialAction.Cascade);
             });
 
-        migrationBuilder.CreateIndex(
-            name: "IX_Products_CategoryId",
-            table: "Products",
-            column: "CategoryId");
+        migrationBuilder.CreateTable(
+            name: "Products",
+            columns: table => new
+            {
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                Description = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
+                Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                Stock = table.Column<int>(type: "int", nullable: false),
+                CategoryId = table.Column<int>(type: "int", nullable: false),
+                IsActive = table.Column<bool>(type: "bit", nullable: false)
+            },
+            constraints: table =>
+            {
+                table.PrimaryKey("PK_Products", x => x.Id);
+                table.ForeignKey(
+                    name: "FK_Products_Categories_CategoryId",
+                    column: x => x.CategoryId,
+                    principalTable: "Categories",
+                    principalColumn: "Id",
+                    onDelete: ReferentialAction.Cascade);
+            });
 
         migrationBuilder.CreateIndex(
             name: "IX_AspNetRoleClaims_RoleId",
@@ -222,21 +235,15 @@ public partial class _20261206025633_AddIdentityUsers_and_AddCategories : Migrat
             unique: true,
             filter: "[NormalizedUserName] IS NOT NULL");
 
-        migrationBuilder.AddForeignKey(
-            name: "FK_Products_Categories_CategoryId",
+        migrationBuilder.CreateIndex(
+            name: "IX_Products_CategoryId",
             table: "Products",
-            column: "CategoryId",
-            principalTable: "Categories",
-            principalColumn: "Id");
+            column: "CategoryId");
     }
 
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropForeignKey(
-            name: "FK_Products_Categories_CategoryId",
-            table: "Products");
-
         migrationBuilder.DropTable(
             name: "AspNetRoleClaims");
 
@@ -253,7 +260,7 @@ public partial class _20261206025633_AddIdentityUsers_and_AddCategories : Migrat
             name: "AspNetUserTokens");
 
         migrationBuilder.DropTable(
-            name: "Categories");
+            name: "Products");
 
         migrationBuilder.DropTable(
             name: "AspNetRoles");
@@ -261,12 +268,7 @@ public partial class _20261206025633_AddIdentityUsers_and_AddCategories : Migrat
         migrationBuilder.DropTable(
             name: "AspNetUsers");
 
-        migrationBuilder.DropIndex(
-            name: "IX_Products_CategoryId",
-            table: "Products");
-
-        migrationBuilder.DropColumn(
-            name: "CategoryId",
-            table: "Products");
+        migrationBuilder.DropTable(
+            name: "Categories");
     }
 }

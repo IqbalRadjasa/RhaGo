@@ -12,8 +12,8 @@ using RhaGo.Data;
 namespace RhaGo.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261206025633_AddIdentityUsers_and_AddCategories")]
-partial class _20261206025633_AddIdentityUsers_and_AddCategories
+[Migration("20261206072455_InitialCreate")]
+partial class _20261206072455_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -261,13 +261,20 @@ partial class _20261206025633_AddIdentityUsers_and_AddCategories
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<int?>("CategoryId")
+                b.Property<int>("CategoryId")
                     .HasColumnType("int");
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
 
                 b.Property<string>("Name")
                     .IsRequired()
-                    .HasMaxLength(120)
-                    .HasColumnType("nvarchar(120)");
+                    .HasMaxLength(150)
+                    .HasColumnType("nvarchar(150)");
 
                 b.Property<decimal>("Price")
                     .HasColumnType("decimal(18,2)");
@@ -335,9 +342,13 @@ partial class _20261206025633_AddIdentityUsers_and_AddCategories
 
         modelBuilder.Entity("RhaGo.Models.Product", b =>
             {
-                b.HasOne("RhaGo.Models.Category", null)
+                b.HasOne("RhaGo.Models.Category", "Category")
                     .WithMany("Products")
-                    .HasForeignKey("CategoryId");
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Category");
             });
 
         modelBuilder.Entity("RhaGo.Models.Category", b =>
