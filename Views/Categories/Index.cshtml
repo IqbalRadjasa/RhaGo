@@ -1,0 +1,47 @@
+@model IEnumerable<RhaGo.Models.Category>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Categories";
+}
+
+<div class="flex items-center justify-between mb-6">
+    <p class="text-sm text-slate-600">Manage categories.</p>
+    <a asp-controller="Categories" asp-action="Create"
+       class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+        + Add Category
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm ring-1 ring-slate-200 overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-slate-600 font-semibold">
+            <tr>
+                <th class="px-4 py-3">Name</th>
+                <th class="px-4 py-3">Slug</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+            @foreach (Category item in Model)
+            {
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-medium text-slate-900">@item.Name</td>
+                    <td class="px-4 py-3 text-slate-600">@item.Slug</td>
+                    <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        <a asp-controller="Categories" asp-action="Edit" asp-route-id="@item.Id"
+                           class="inline-block rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                            Edit
+                        </a>
+                        <form asp-controller="Categories" asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" onclick="return confirm('Delete this category?')"
+                                    class="rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-500">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

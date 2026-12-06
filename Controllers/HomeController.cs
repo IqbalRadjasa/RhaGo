@@ -1,14 +1,58 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+using RhaGo.Data;
 using RhaGo.Models;
+using RhaGo.Models.ViewModels;
 
 namespace RhaGo.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly AppDbContext _context;
+
+    public HomeController(AppDbContext context)
     {
-        return View();
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index(int? categoryId, string? search)
+    {
+        var categories = await _context.Categories
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        var query = _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.IsActive);
+
+        if (categoryId.HasValue)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term) ||
+                (p.Description != null && p.Description.Contains(term)));
+        }
+
+        var products = await query
+            .OrderByDescending(p => p.Id)
+            .ToListAsync();
+
+        var viewModel = new HomeIndexViewModel
+        {
+            Categories = categories,
+            Products = products,
+            SelectedCategoryId = categoryId,
+            Search = search
+        };
+
+        return View(viewModel);
     }
 
     public IActionResult Privacy()
