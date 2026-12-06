@@ -1,0 +1,28 @@
+@model RhaGo.Models.Category
+@{
+    var isEdit = Model.Id > 0;
+}
+
+<div asp-validation-summary="ModelOnly" class="mb-4 text-sm text-red-600"></div>
+
+<form asp-controller="Categories" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="space-y-4">
+    @Html.AntiForgeryToken()
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div>
+        <label asp-for="Name" class="block text-sm font-medium text-slate-700"></label>
+        <input asp-for="Name" class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <span asp-validation-for="Name" class="text-xs text-red-600"></span>
+    </div>
+
+    <div class="pt-2 flex items-center gap-3">
+        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+            @(isEdit ? "Update Category" : "Save Category")
+        </button>
+        <a asp-controller="Categories" asp-action="Index" class="text-sm text-slate-600 hover:text-slate-900">Cancel</a>
+    </div>
+</form>
