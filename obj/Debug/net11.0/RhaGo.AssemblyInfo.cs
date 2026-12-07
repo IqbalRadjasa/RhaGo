@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RhaGo")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c4ee1050784ad6d973d5a7dd8ab297c8443f4e63")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3d69075d57bbfb0ef45c8123a6cbcbb71eae4a1b")]
 [assembly: System.Reflection.AssemblyProductAttribute("RhaGo")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RhaGo")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

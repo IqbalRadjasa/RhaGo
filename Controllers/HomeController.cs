@@ -17,6 +17,63 @@ public class HomeController : Controller
         _context = context;
     }
 
+    [HttpGet]
+    public async Task<IActionResult> SearchSuggestions(string? q)
+    {
+        var term = q?.Trim();
+        if (string.IsNullOrWhiteSpace(term) || term.Length < 1)
+        {
+            return Json(Array.Empty<object>());
+        }
+
+        var matches = await _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.IsActive &&
+                (p.Name.Contains(term) ||
+                 (p.Description != null && p.Description.Contains(term)) ||
+                 (p.Category != null && p.Category.Name.Contains(term))))
+            .OrderByDescending(p => p.IsFeatured)
+            .ThenBy(p => p.Name)
+            .Take(6)
+            .Select(p => new
+            {
+                p.Id,
+                p.Name,
+                Category = p.Category != null ? p.Category.Name : "Uncategorized",
+                p.Price,
+                p.ImageUrl
+            })
+            .ToListAsync();
+
+        return Json(matches);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Search(string? q)
+    {
+        var term = q?.Trim() ?? string.Empty;
+
+        var query = _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            query = query.Where(p =>
+                p.Name.Contains(term) ||
+                (p.Description != null && p.Description.Contains(term)) ||
+                (p.Category != null && p.Category.Name.Contains(term)));
+        }
+
+        var results = await query
+            .OrderByDescending(p => p.IsFeatured)
+            .ThenBy(p => p.Name)
+            .ToListAsync();
+
+        ViewBag.SearchQuery = term;
+        return View(results);
+    }
+
     public async Task<IActionResult> Index(int? categoryId, string? search)
     {
         var featuredProducts = await _context.Products
