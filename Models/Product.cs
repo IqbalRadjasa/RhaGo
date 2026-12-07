@@ -13,6 +13,10 @@ public class Product
     [StringLength(1000)]
     public string? Description { get; set; }
 
+    [StringLength(260)]
+    [Display(Name = "Product Image")]
+    public string? ImageUrl { get; set; }
+
     [Range(0, double.MaxValue)]
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }
