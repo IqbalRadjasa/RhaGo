@@ -1,0 +1,228 @@
+@model RhaGo.Models.Product
+@using RhaGo.Models
+@{
+    ViewData["Title"] = Model.Name;
+    var relatedProducts = ViewBag.RelatedProducts as IEnumerable<Product> ?? Enumerable.Empty<Product>();
+    var inStock = Model.Stock > 0;
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 text-xs sm:text-sm text-slate-500">
+        <a asp-controller="Home" asp-action="Index" class="hover:text-indigo-600 transition">Home</a>
+        <span>/</span>
+        @if (Model.Category is not null)
+        {
+            <a asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.CategoryId"
+               class="hover:text-indigo-600 transition">
+                @Model.Category.Name
+            </a>
+            <span>/</span>
+        }
+        <span class="font-medium text-slate-900 truncate">@Model.Name</span>
+    </nav>
+
+    <!-- Main Product Showcase -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <!-- Left: Product Image -->
+        <div class="lg:col-span-6 rounded-2xl bg-white p-4 ring-1 ring-slate-200 shadow-xs">
+            <div class="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-100">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Name"
+                         class="h-full w-full object-cover" />
+                }
+                else
+                {
+                    <div class="h-full w-full flex items-center justify-center text-6xl font-extrabold text-indigo-300">
+                        @Model.Name.Substring(0, 1).ToUpperInvariant()
+                    </div>
+                }
+
+                @if (Model.IsFeatured)
+                {
+                    <span class="absolute top-3 left-3 rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow-xs">
+                        Featured
+                    </span>
+                }
+            </div>
+        </div>
+
+        <!-- Right: Product Info & Actions -->
+        <div class="lg:col-span-6 space-y-6 rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-slate-200 shadow-xs">
+            <div class="space-y-2">
+                @if (Model.Category is not null)
+                {
+                    <span class="inline-block rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                        @Model.Category.Name
+                    </span>
+                }
+
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                    @Model.Name
+                </h1>
+            </div>
+
+            <!-- Price & Stock -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-y border-slate-100 py-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-slate-400">Price</p>
+                    <p class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        Rp @Model.Price.ToString("N0")
+                    </p>
+                </div>
+
+                <div>
+                    @if (inStock)
+                    {
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            In Stock (@Model.Stock available)
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-200">
+                            <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+                            Out of Stock
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="space-y-2">
+                <h2 class="text-sm font-semibold text-slate-900">Description</h2>
+                <p class="text-sm leading-relaxed text-slate-600 whitespace-pre-line">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "No product description provided." : Model.Description)
+                </p>
+            </div>
+
+            <!-- Quantity & Add to Cart Hook -->
+            <div class="pt-2 space-y-3">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    <div class="inline-flex items-center justify-between rounded-xl border border-slate-300 bg-slate-50 px-2 py-1.5 sm:w-36">
+                        <button type="button"
+                                id="qty-decrease"
+                                @(inStock ? null : "disabled")
+                                class="h-8 w-8 rounded-lg text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 font-bold cursor-pointer">
+                            -
+                        </button>
+                        <input id="qty-input"
+                               type="number"
+                               min="1"
+                               max="@(inStock ? Model.Stock : 1)"
+                               value="1"
+                               @(inStock ? null : "disabled")
+                               class="w-12 bg-transparent text-center text-sm font-semibold text-slate-900 focus:outline-none" />
+                        <button type="button"
+                                id="qty-increase"
+                                @(inStock ? null : "disabled")
+                                class="h-8 w-8 rounded-lg text-slate-700 hover:bg-slate-200/70 disabled:opacity-40 font-bold cursor-pointer">
+                            +
+                        </button>
+                    </div>
+
+                    <button type="button"
+                            @(inStock ? null : "disabled")
+                            class="flex-1 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 disabled:bg-slate-300 disabled:cursor-not-allowed transition cursor-pointer">
+                        @(inStock ? "Add to Cart" : "Currently Unavailable")
+                    </button>
+                </div>
+
+                <div class="pt-1">
+                    <a asp-controller="Home" asp-action="Index"
+                       class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                        &larr; Continue shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    @if (relatedProducts.Any())
+    {
+        <section class="space-y-5 border-t border-slate-200 pt-8">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold tracking-tight text-slate-900">More in @Model.Category?.Name</h2>
+                <a asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.CategoryId"
+                   class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                    View category &rarr;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach (var item in relatedProducts)
+                {
+                    <article class="group flex flex-col justify-between rounded-2xl bg-white ring-1 ring-slate-200 shadow-xs hover:shadow-md hover:ring-indigo-300 transition overflow-hidden">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="block h-40 bg-slate-100 overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl"
+                                     alt="@item.Name"
+                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+                            }
+                            else
+                            {
+                                <div class="h-full w-full flex items-center justify-center text-3xl font-extrabold text-indigo-300">
+                                    @item.Name.Substring(0, 1).ToUpperInvariant()
+                                </div>
+                            }
+                        </a>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <h3 class="text-sm font-semibold text-slate-900 line-clamp-1">
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="hover:text-indigo-600 transition">
+                                    @item.Name
+                                </a>
+                            </h3>
+
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                <span class="text-sm font-bold text-slate-900">Rp @item.Price.ToString("N0")</span>
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id"
+                                   class="text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+                                    Details &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const decBtn = document.getElementById("qty-decrease");
+            const incBtn = document.getElementById("qty-increase");
+            const qtyInput = document.getElementById("qty-input");
+
+            if (!decBtn || !incBtn || !qtyInput) return;
+
+            const minVal = parseInt(qtyInput.min || "1", 10);
+            const maxVal = parseInt(qtyInput.max || "1", 10);
+
+            const clampQty = (val) => {
+                if (Number.isNaN(val) || val < minVal) return minVal;
+                if (val > maxVal) return maxVal;
+                return val;
+            };
+
+            decBtn.addEventListener("click", () => {
+                qtyInput.value = clampQty(parseInt(qtyInput.value, 10) - 1);
+            });
+
+            incBtn.addEventListener("click", () => {
+                qtyInput.value = clampQty(parseInt(qtyInput.value, 10) + 1);
+            });
+
+            qtyInput.addEventListener("change", () => {
+                qtyInput.value = clampQty(parseInt(qtyInput.value, 10));
+            });
+        })();
+    </script>
+}

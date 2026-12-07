@@ -120,6 +120,32 @@ public class HomeController : Controller
         return View(viewModel);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Details(int id)
+    {
+        var product = await _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var relatedProducts = await _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Where(p => p.IsActive && p.CategoryId == product.CategoryId && p.Id != product.Id)
+            .OrderByDescending(p => p.IsFeatured)
+            .ThenBy(p => p.Name)
+            .Take(4)
+            .ToListAsync();
+
+        ViewBag.RelatedProducts = relatedProducts;
+        return View(product);
+    }
+
     public IActionResult Privacy()
     {
         return View();
