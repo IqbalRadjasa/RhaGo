@@ -5,7 +5,8 @@
 
 <div asp-validation-summary="ModelOnly" class="mb-4 text-sm text-red-600"></div>
 
-<form asp-controller="Products" asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data" class="space-y-4">
+<form asp-controller="Products" asp-action="@(isEdit ? "Edit" : "Create")" method="post" enctype="multipart/form-data"
+      class="space-y-4">
     @Html.AntiForgeryToken()
 
     @if (isEdit)
@@ -66,10 +67,18 @@
                   class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></textarea>
     </div>
 
-    <div class="flex items-center gap-2">
-        <input asp-for="IsActive" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
-        <label asp-for="IsActive" class="text-sm text-slate-700">Active (visible to customers)</label>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+            <input asp-for="IsActive" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+            <span>Active (visible to customers)</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2 text-sm text-slate-700">
+            <input asp-for="IsFeatured" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+            <span>Featured (max 10 on home page)</span>
+        </label>
     </div>
+    <span asp-validation-for="IsFeatured" class="text-xs text-red-600"></span>
 
     <div class="pt-2 flex items-center gap-3">
         <button type="submit"

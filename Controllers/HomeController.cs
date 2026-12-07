@@ -19,6 +19,13 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index(int? categoryId, string? search)
     {
+        var featuredProducts = await _context.Products
+            .Include(p => p.Category)
+            .Where(p => p.IsActive && p.IsFeatured)
+            .OrderByDescending(p => p.Id)
+            .Take(10)
+            .ToListAsync();
+
         var categories = await _context.Categories
             .OrderBy(c => c.Name)
             .ToListAsync();
@@ -48,6 +55,7 @@ public class HomeController : Controller
         {
             Categories = categories,
             Products = products,
+            FeaturedProducts = featuredProducts,
             SelectedCategoryId = categoryId,
             Search = search
         };

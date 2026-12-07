@@ -70,6 +70,30 @@ public class ProductsController : Controller
         }
     }
 
+    private const int MaxFeaturedProducts = 10;
+
+    private async Task<bool> CanFeatureProductAsync(Product product, int? excludeProductId = null)
+    {
+        if (!product.IsFeatured)
+        {
+            return true;
+        }
+
+        var currentFeaturedCount = await _context.Products
+            .Where(p => p.IsFeatured && (!excludeProductId.HasValue || p.Id != excludeProductId.Value))
+            .CountAsync();
+
+        if (currentFeaturedCount >= MaxFeaturedProducts)
+        {
+            ModelState.AddModelError(
+                nameof(Product.IsFeatured),
+                $"You can feature up to {MaxFeaturedProducts} products at a time. Unfeature another product first.");
+            return false;
+        }
+
+        return true;
+    }
+
     private async Task LoadCategoriesAsync(int? selectedId = null)
     {
         var categories = await _context.Categories
@@ -113,6 +137,8 @@ public class ProductsController : Controller
 
             product.ImageUrl = savedPath;
         }
+
+        await CanFeatureProductAsync(product);
 
         if (!ModelState.IsValid)
         {
@@ -168,6 +194,8 @@ public class ProductsController : Controller
             DeleteProductImage(existingProduct.ImageUrl);
             product.ImageUrl = newImageUrl;
         }
+
+        await CanFeatureProductAsync(product, excludeProductId: id);
 
         if (!ModelState.IsValid)
         {

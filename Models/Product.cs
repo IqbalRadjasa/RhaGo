@@ -30,5 +30,5 @@ public class Product
 
     public bool IsActive { get; set; } = true;
 
-    public bool IsFeatured { get; set; } = true;
+    public bool IsFeatured { get; set; } = false;
 }
