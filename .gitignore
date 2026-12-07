@@ -1,0 +1,28 @@
+## .NET / C# Build Outputs
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio / VS Code / Rider
+.vs/
+.vscode/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+*.code-workspace
+
+## Local Secrets & Environment Files
+appsettings.Development.json
+appsettings.*.Local.json
+.env
+.env.*
+
+## Uploaded Product Images (keep directory structure)
+wwwroot/images/products/*
+!wwwroot/images/products/.gitkeep
+
+## Frontend / Node (if using Tailwind CLI or npm scripts)
+node_modules/
