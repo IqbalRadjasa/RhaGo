@@ -1,4 +1,14 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+@using RhaGo.Extensions
+@using RhaGo.Models
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var cartKey = string.IsNullOrEmpty(userId) ? "RhaGo_Cart_Guest" : $"RhaGo_Cart_{userId}";
+    var cartItems = Context.Session.GetJson<List<CartItem>>(cartKey) ?? [];
+    var cartCount = cartItems.Sum(i => i.Quantity);
+}
+
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -59,6 +69,17 @@
                          class="hidden absolute left-0 right-0 mt-1.5 rounded-xl bg-white shadow-lg ring-1 ring-slate-200 overflow-hidden z-50">
                     </div>
                 </div>
+                
+                <a asp-controller="Cart" asp-action="Index"
+                   class="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:border-indigo-300 hover:text-indigo-600 transition">
+                    <span>Cart</span>
+                    @if (cartCount > 0)
+                    {
+                        <span class="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                            @cartCount
+                        </span>
+                    }
+                </a>
 
                 @if (User.Identity?.IsAuthenticated == true)
                 {
@@ -77,6 +98,7 @@
                     <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
                         @Html.AntiForgeryToken()
                         <button type="submit"
+                                onclick="return confirm('Do you want to logout?')"
                                 class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer">
                             Logout
                         </button>

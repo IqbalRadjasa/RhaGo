@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207131046_AddIsFeaturedToProducts";
+    public override string LastMigrationId => "20261208030704_AddCartItems";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -230,6 +230,35 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("AspNetUsers");
+            });
+
+        modelBuilder.Entity("RhaGo.Models.CartItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("ImageUrl")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("int");
+
+                b.Property<string>("ProductName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.ToTable("CartItems");
             });
 
         modelBuilder.Entity("RhaGo.Models.Category", b =>
