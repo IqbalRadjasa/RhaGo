@@ -23,7 +23,11 @@
     @{
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
         var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-        var isHomeActive = currentController == "Home" && currentAction == "Index";
+
+        var isHomeActive = string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(currentAction, "Index", StringComparison.OrdinalIgnoreCase);
+
+        var isOrdersActive = string.Equals(currentController, "Orders", StringComparison.OrdinalIgnoreCase);
     }
 
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
@@ -44,6 +48,14 @@
                        class="px-3 py-1.5 rounded-lg text-sm font-medium transition @(isHomeActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")">
                         Home
                     </a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-controller="Orders" asp-action="Index"
+                           class="px-3 py-1.5 rounded-lg text-sm font-medium transition @(isOrdersActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")">
+                            My Orders
+                        </a>
+                    }
                 </div>
             </div>
 
@@ -97,8 +109,7 @@
 
                     <form asp-controller="Account" asp-action="Logout" method="post" class="inline">
                         @Html.AntiForgeryToken()
-                        <button type="submit"
-                                onclick="return confirm('Do you want to logout?')"
+                        <button type="submit" onclick="return confirm('Do you want to logout?')"
                                 class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer">
                             Logout
                         </button>
