@@ -130,7 +130,9 @@ public class HomeController : Controller
 
         if (product is null)
         {
-            return NotFound();
+            Response.StatusCode = StatusCodes.Status404NotFound;
+            ViewBag.NotFoundMessage = "This product is no longer available or does not exist.";
+            return View("NotFound");
         }
 
         var relatedProducts = await _context.Products
@@ -155,5 +157,19 @@ public class HomeController : Controller
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+
+    [HttpGet("/Home/StatusCode/{statusCode:int}")]
+    public IActionResult StatusCode(int statusCode)
+    {
+        Response.StatusCode = statusCode;
+        ViewBag.StatusCode = statusCode;
+
+        if (statusCode == StatusCodes.Status404NotFound)
+        {
+            return View("NotFound");
+        }
+
+        return View("StatusError");
     }
 }
