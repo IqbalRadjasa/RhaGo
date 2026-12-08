@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208030704_AddCartItems";
+    public override string LastMigrationId => "20261208060425_AddOrdersAndOrderItems";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -232,35 +232,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
-        modelBuilder.Entity("RhaGo.Models.CartItem", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("ImageUrl")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("ProductId")
-                    .HasColumnType("int");
-
-                b.Property<string>("ProductName")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("Quantity")
-                    .HasColumnType("int");
-
-                b.Property<decimal>("UnitPrice")
-                    .HasColumnType("decimal(18,2)");
-
-                b.HasKey("Id");
-
-                b.ToTable("CartItems");
-            });
-
         modelBuilder.Entity("RhaGo.Models.Category", b =>
             {
                 var id = b.Property<int>("Id")
@@ -282,6 +253,100 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Categories");
+            });
+
+        modelBuilder.Entity("RhaGo.Models.Order", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Notes")
+                    .HasMaxLength(300)
+                    .HasColumnType("nvarchar(300)");
+
+                b.Property<string>("OrderNumber")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("nvarchar(32)");
+
+                b.Property<string>("PhoneNumber")
+                    .IsRequired()
+                    .HasMaxLength(25)
+                    .HasColumnType("nvarchar(25)");
+
+                b.Property<string>("RecipientName")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<string>("ShippingAddress")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<decimal>("TotalAmount")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderNumber")
+                    .IsUnique();
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Orders");
+            });
+
+        modelBuilder.Entity("RhaGo.Models.OrderItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<int>("OrderId")
+                    .HasColumnType("int");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("int");
+
+                b.Property<string>("ProductName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("int");
+
+                b.Property<decimal>("Subtotal")
+                    .HasColumnType("decimal(18,2)");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasColumnType("decimal(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OrderId");
+
+                b.HasIndex("ProductId");
+
+                b.ToTable("OrderItems");
             });
 
         modelBuilder.Entity("RhaGo.Models.Product", b =>
@@ -378,6 +443,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("RhaGo.Models.Order", b =>
+            {
+                b.HasOne("RhaGo.Models.ApplicationUser", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("RhaGo.Models.OrderItem", b =>
+            {
+                b.HasOne("RhaGo.Models.Order", "Order")
+                    .WithMany("OrderItems")
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("RhaGo.Models.Product", "Product")
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Order");
+
+                b.Navigation("Product");
+            });
+
         modelBuilder.Entity("RhaGo.Models.Product", b =>
             {
                 b.HasOne("RhaGo.Models.Category", "Category")
@@ -392,6 +487,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("RhaGo.Models.Category", b =>
             {
                 b.Navigation("Products");
+            });
+
+        modelBuilder.Entity("RhaGo.Models.Order", b =>
+            {
+                b.Navigation("OrderItems");
             });
 #pragma warning restore 612, 618
     }

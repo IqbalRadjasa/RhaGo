@@ -1,34 +1,26 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-
 using RhaGo.Data;
-using RhaGo.Extensions;
 using RhaGo.Models;
+using RhaGo.Services;
 
 namespace RhaGo.Controllers;
 
 public class CartController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly ICartService _cartService;
 
-    public CartController(AppDbContext context)
+    public CartController(AppDbContext context, ICartService cartService)
     {
         _context = context;
-    }
-
-    private string GetCartSessionKey()
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return string.IsNullOrEmpty(userId)
-            ? "RhaGo_Cart_Guest"
-            : $"RhaGo_Cart_{userId}";
+        _cartService = cartService;
     }
 
     [HttpGet]
     public IActionResult Index()
     {
-        var cart = GetCart();
+        var cart = _cartService.GetCart();
         return View(cart);
     }
 
@@ -52,7 +44,7 @@ public class CartController : Controller
         }
 
         var safeQty = Math.Max(1, quantity);
-        var cart = GetCart();
+        var cart = _cartService.GetCart();
         var existingItem = cart.FirstOrDefault(c => c.ProductId == productId);
 
         if (existingItem is null)
@@ -72,7 +64,7 @@ public class CartController : Controller
             existingItem.Quantity = Math.Min(existingItem.Quantity + safeQty, product.Stock);
         }
 
-        SaveCart(cart);
+        _cartService.SaveCart(cart);
         TempData["CartSuccess"] = $"Added \"{product.Name}\" to your cart.";
         return RedirectToAction("Details", "Home", new { id = productId });
     }
@@ -81,7 +73,7 @@ public class CartController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> UpdateQuantity(int productId, int quantity)
     {
-        var cart = GetCart();
+        var cart = _cartService.GetCart();
         var item = cart.FirstOrDefault(c => c.ProductId == productId);
         if (item is null)
         {
@@ -91,7 +83,7 @@ public class CartController : Controller
         if (quantity <= 0)
         {
             cart.Remove(item);
-            SaveCart(cart);
+            _cartService.SaveCart(cart);
             return RedirectToAction(nameof(Index));
         }
 
@@ -109,7 +101,7 @@ public class CartController : Controller
             item.Quantity = Math.Min(quantity, product.Stock);
         }
 
-        SaveCart(cart);
+        _cartService.SaveCart(cart);
         return RedirectToAction(nameof(Index));
     }
 
@@ -117,24 +109,14 @@ public class CartController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Remove(int productId)
     {
-        var cart = GetCart();
+        var cart = _cartService.GetCart();
         var item = cart.FirstOrDefault(c => c.ProductId == productId);
         if (item is not null)
         {
             cart.Remove(item);
-            SaveCart(cart);
+            _cartService.SaveCart(cart);
         }
 
         return RedirectToAction(nameof(Index));
-    }
-
-    private List<CartItem> GetCart()
-    {
-        return HttpContext.Session.GetJson<List<CartItem>>(GetCartSessionKey()) ?? [];
-    }
-
-    private void SaveCart(List<CartItem> cart)
-    {
-        HttpContext.Session.SetJson(GetCartSessionKey(), cart);
     }
 }
