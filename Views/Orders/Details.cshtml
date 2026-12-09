@@ -13,14 +13,27 @@
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <!-- Top Back Link -->
     <div>
-        <a asp-controller="Orders" asp-action="Index"
-           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+        <a asp-controller="Orders" asp-action="Index" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
             &larr; Back to My Orders
         </a>
     </div>
 
+    @if (TempData["OrderSuccess"] is string successMsg)
+    {
+        <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+            @successMsg
+        </div>
+    }
+    @if (TempData["OrderError"] is string errorMsg)
+    {
+        <div class="rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">
+            @errorMsg
+        </div>
+    }
+
     <!-- Order Header Card -->
-    <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div
+        class="rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="space-y-1">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Order Details</p>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">@Model.OrderNumber</h1>
@@ -29,9 +42,23 @@
             </p>
         </div>
 
-        <span class="inline-flex self-start sm:self-center items-center rounded-full px-3.5 py-1 text-xs font-semibold ring-1 @badgeClasses">
-            @Model.Status
-        </span>
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold ring-1 @badgeClasses">
+                @Model.Status
+            </span>
+
+            @if (string.Equals(Model.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                <form asp-controller="Orders" asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                      onsubmit="return confirm('Cancel order @Model.OrderNumber and restore item stock?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            class="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+                        Cancel Order
+                    </button>
+                </form>
+            }
+        </div>
     </div>
 
     <!-- Shipping & Items Grid -->
@@ -74,9 +101,7 @@
                 {
                     <div class="py-3.5 flex items-center justify-between gap-4">
                         <div class="min-w-0">
-                            <a asp-controller="Home"
-                               asp-action="Details"
-                               asp-route-id="@item.ProductId"
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId"
                                class="block text-sm font-semibold text-slate-900 hover:text-indigo-600 transition truncate">
                                 @item.ProductName
                             </a>
