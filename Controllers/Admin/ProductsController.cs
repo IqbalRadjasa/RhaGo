@@ -97,6 +97,8 @@ public class ProductsController : Controller
     private async Task LoadCategoriesAsync(int? selectedId = null)
     {
         var categories = await _context.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive || (selectedId.HasValue && c.Id == selectedId.Value))
             .OrderBy(c => c.Name)
             .ToListAsync();
 
@@ -105,11 +107,49 @@ public class ProductsController : Controller
 
     [HttpGet("")]
     [HttpGet("Index")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? status = null, int? categoryId = null, string? search = null)
     {
-        var products = await _context.Products
+        var query = _context.Products
+            .AsNoTracking()
             .Include(p => p.Category)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(status) &&
+            !status.Equals("All", StringComparison.OrdinalIgnoreCase))
+        {
+            if (status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => p.IsActive);
+            }
+            else if (status.Equals("Draft", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(p => !p.IsActive);
+            }
+        }
+
+        if (categoryId.HasValue && categoryId.Value > 0)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term) ||
+                (p.Category != null && p.Category.Name.Contains(term)));
+        }
+
+        var products = await query
             .OrderByDescending(p => p.Id)
+            .ToListAsync();
+
+        ViewData["SelectedStatus"] = string.IsNullOrWhiteSpace(status) ? "All" : status;
+        ViewData["SelectedCategoryId"] = categoryId;
+        ViewData["SearchTerm"] = search ?? string.Empty;
+        ViewData["Categories"] = await _context.Categories
+            .AsNoTracking()
+            .OrderBy(c => c.Name)
             .ToListAsync();
 
         return View("~/Views/Products/Index.cshtml", products);

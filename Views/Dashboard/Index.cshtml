@@ -1,8 +1,154 @@
+@model RhaGo.Models.AdminDashboardViewModel
 @{
     Layout = "_AdminLayout";
     ViewData["Title"] = "Dashboard";
 }
 
-<div class="bg-white rounded-xl shadow-sm ring-1 ring-slate-200 p-6">
-    <p class="text-slate-600">Welcome to the RhaGo Admin Panel.</p>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Admin Dashboard</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Overview of RhaGo orders, revenue, catalog stock, and categories.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a asp-controller="Products" asp-action="Create"
+               class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition">
+                + Add Product
+            </a>
+            <a asp-controller="AdminOrders" asp-action="Index"
+               class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                Manage Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Revenue -->
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-xs space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Revenue</p>
+            <p class="text-2xl font-extrabold text-indigo-600">
+                Rp @Model.TotalRevenue.ToString("N0")
+            </p>
+            <p class="text-xs text-slate-500">Excludes cancelled orders</p>
+        </div>
+
+        <!-- Orders -->
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-xs space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Orders</p>
+            <p class="text-2xl font-extrabold text-slate-900">
+                @Model.TotalOrders
+            </p>
+            <p class="text-xs text-amber-700 font-medium">
+                @Model.PendingOrders pending fulfillment
+            </p>
+        </div>
+
+        <!-- Products -->
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-xs space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Products</p>
+            <p class="text-2xl font-extrabold text-slate-900">
+                @Model.TotalProducts
+            </p>
+            <p class="text-xs @(Model.LowOrOutOfStockCount > 0 ? "text-rose-600 font-medium" : "text-slate-500")">
+                @Model.LowOrOutOfStockCount item(s) with stock 5 or less
+            </p>
+        </div>
+
+        <!-- Categories -->
+        <div class="rounded-2xl bg-white p-5 ring-1 ring-slate-200 shadow-xs space-y-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Categories</p>
+            <p class="text-2xl font-extrabold text-slate-900">
+                @Model.TotalCategories
+            </p>
+            <a asp-controller="Categories" asp-action="Index"
+               class="inline-block text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+                View categories &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-xs overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Recent Orders</h2>
+                <p class="text-xs text-slate-500">Latest customer orders across RhaGo</p>
+            </div>
+            <a asp-controller="AdminOrders" asp-action="Index"
+               class="text-xs font-semibold text-indigo-600 hover:text-indigo-500">
+                View all &rarr;
+            </a>
+        </div>
+
+        @if (!Model.RecentOrders.Any())
+        {
+            <div class="p-10 text-center text-sm text-slate-500">
+                No orders placed yet.
+            </div>
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-4 py-3">Order</th>
+                            <th class="px-4 py-3">Customer</th>
+                            <th class="px-4 py-3">Items</th>
+                            <th class="px-4 py-3">Total</th>
+                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var badgeClasses = order.Status switch
+                            {
+                                "Paid" or "Completed" => "bg-emerald-50 text-emerald-700 ring-emerald-200",
+                                "Shipped" => "bg-sky-50 text-sky-700 ring-sky-200",
+                                "Cancelled" => "bg-rose-50 text-rose-700 ring-rose-200",
+                                _ => "bg-amber-50 text-amber-800 ring-amber-200"
+                            };
+
+                            var itemCount = order.OrderItems.Sum(i => i.Quantity);
+
+                            <tr class="hover:bg-slate-50/70 transition">
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    <p class="font-bold text-slate-900">@order.OrderNumber</p>
+                                    <p class="text-xs text-slate-400">@order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</p>
+                                </td>
+                                <td class="px-4 py-3.5">
+                                    <p class="font-semibold text-slate-900">@order.RecipientName</p>
+                                    <p class="text-xs text-slate-500">@order.PhoneNumber</p>
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-700">
+                                    @itemCount item(s)
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap font-bold text-indigo-600">
+                                    Rp @order.TotalAmount.ToString("N0")
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 @badgeClasses">
+                                        @order.Status
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap text-right">
+                                    <a asp-controller="AdminOrders" asp-action="Details" asp-route-id="@order.Id"
+                                       class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
 </div>

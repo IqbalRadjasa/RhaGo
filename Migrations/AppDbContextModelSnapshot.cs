@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261208060425_AddOrdersAndOrderItems";
+    public override string LastMigrationId => "20261209064836_AddCategoryProductRelation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -239,6 +239,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Description")
+                    .HasMaxLength(1000)
+                    .HasColumnType("nvarchar(1000)");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -478,7 +485,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("RhaGo.Models.Category", "Category")
                     .WithMany("Products")
                     .HasForeignKey("CategoryId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Category");

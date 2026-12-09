@@ -77,19 +77,23 @@ public class HomeController : Controller
     public async Task<IActionResult> Index(int? categoryId, string? search)
     {
         var featuredProducts = await _context.Products
+            .AsNoTracking()
             .Include(p => p.Category)
-            .Where(p => p.IsActive && p.IsFeatured)
+            .Where(p => p.IsActive && p.IsFeatured && p.Category != null && p.Category.IsActive)
             .OrderByDescending(p => p.Id)
             .Take(10)
             .ToListAsync();
 
         var categories = await _context.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive)
             .OrderBy(c => c.Name)
             .ToListAsync();
 
         var query = _context.Products
+            .AsNoTracking()
             .Include(p => p.Category)
-            .Where(p => p.IsActive);
+            .Where(p => p.IsActive && p.Category != null && p.Category.IsActive);
 
         if (categoryId.HasValue)
         {
@@ -126,7 +130,7 @@ public class HomeController : Controller
         var product = await _context.Products
             .AsNoTracking()
             .Include(p => p.Category)
-            .FirstOrDefaultAsync(p => p.Id == id && p.IsActive);
+            .FirstOrDefaultAsync(p => p.Id == id && p.IsActive && p.Category != null && p.Category.IsActive);
 
         if (product is null)
         {
@@ -138,7 +142,11 @@ public class HomeController : Controller
         var relatedProducts = await _context.Products
             .AsNoTracking()
             .Include(p => p.Category)
-            .Where(p => p.IsActive && p.CategoryId == product.CategoryId && p.Id != product.Id)
+            .Where(p => p.IsActive
+                     && p.Category != null
+                     && p.Category.IsActive
+                     && p.CategoryId == product.CategoryId
+                     && p.Id != product.Id)
             .OrderByDescending(p => p.IsFeatured)
             .ThenBy(p => p.Name)
             .Take(4)
