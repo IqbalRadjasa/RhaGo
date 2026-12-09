@@ -1,0 +1,180 @@
+@model IEnumerable<RhaGo.Models.CartItem>
+@{
+    ViewData["Title"] = "Shopping Cart";
+    var items = Model.ToList();
+    var totalItems = items.Sum(i => i.Quantity);
+    var grandTotal = items.Sum(i => i.Subtotal);
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Shopping Cart</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                @if (totalItems > 0)
+                {
+                    <span>You have <strong class="font-semibold text-slate-800">@totalItems</strong> item(s) in your cart</span>
+                }
+                else
+                {
+                    <span>Your cart is currently empty</span>
+                }
+            </p>
+        </div>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            &larr; Continue Shopping
+        </a>
+    </div>
+
+    @if (!items.Any())
+    {
+        <!-- Empty State -->
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200 shadow-xs space-y-4">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-base font-semibold text-slate-900">No items in your cart yet</h2>
+                <p class="text-sm text-slate-500">Browse the storefront and add products you'd like to purchase.</p>
+            </div>
+            <div class="pt-2">
+                <a asp-controller="Home" asp-action="Index"
+                   class="inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+                    Explore Products
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- Left: Cart Items List -->
+            <div class="lg:col-span-8 space-y-4">
+                @foreach (var item in items)
+                {
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-slate-200 shadow-xs">
+                        <!-- Product Image & Name -->
+                        <div class="flex items-center gap-4 min-w-0">
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId"
+                               class="h-20 w-20 rounded-xl bg-slate-100 overflow-hidden shrink-0 ring-1 ring-slate-200/70">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl"
+                                         alt="@item.ProductName"
+                                         class="h-full w-full object-cover" />
+                                }
+                                else
+                                {
+                                    <div class="h-full w-full flex items-center justify-center text-xl font-extrabold text-indigo-300">
+                                        @item.ProductName.Substring(0, 1).ToUpperInvariant()
+                                    </div>
+                                }
+                            </a>
+
+                            <div class="min-w-0 space-y-1">
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@item.ProductId"
+                                   class="block text-base font-semibold text-slate-900 hover:text-indigo-600 transition truncate">
+                                    @item.ProductName
+                                </a>
+                                <p class="text-xs sm:text-sm text-slate-500">
+                                    Unit price: <span class="font-medium text-slate-700">Rp @item.UnitPrice.ToString("N0")</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Quantity Stepper, Subtotal & Remove -->
+                        <div class="flex items-center justify-between sm:justify-end gap-4 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <!-- Quantity Controls -->
+                            <div class="inline-flex items-center rounded-xl border border-slate-300 bg-slate-50 p-1">
+                                <!-- Decrease (-1) -->
+                                <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="quantity" value="@(item.Quantity - 1)" />
+                                    <button type="submit"
+                                            title="Decrease quantity"
+                                            class="h-7 w-7 rounded-lg text-slate-700 hover:bg-slate-200/70 font-bold text-sm cursor-pointer">
+                                        -
+                                    </button>
+                                </form>
+
+                                <span class="w-9 text-center text-sm font-semibold text-slate-900">
+                                    @item.Quantity
+                                </span>
+
+                                <!-- Increase (+1) -->
+                                <form asp-controller="Cart" asp-action="UpdateQuantity" method="post" class="inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="hidden" name="quantity" value="@(item.Quantity + 1)" />
+                                    <button type="submit"
+                                            title="Increase quantity"
+                                            class="h-7 w-7 rounded-lg text-slate-700 hover:bg-slate-200/70 font-bold text-sm cursor-pointer">
+                                        +
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Item Subtotal -->
+                            <div class="text-right min-w-[6.5rem]">
+                                <p class="text-sm sm:text-base font-bold text-slate-900">
+                                    Rp @item.Subtotal.ToString("N0")
+                                </p>
+                            </div>
+
+                            <!-- Remove Item -->
+                            <form asp-controller="Cart" asp-action="Remove" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@item.ProductId" />
+                                <button type="submit"
+                                        title="Remove item"
+                                        class="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Right: Order Summary Card -->
+            <aside class="lg:col-span-4 rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs space-y-5">
+                <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
+
+                <div class="space-y-2.5 text-sm border-y border-slate-100 py-4">
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>Total Items</span>
+                        <span class="font-medium text-slate-900">@totalItems item(s)</span>
+                    </div>
+                    <div class="flex items-center justify-between text-slate-600">
+                        <span>Subtotal</span>
+                        <span class="font-medium text-slate-900">Rp @grandTotal.ToString("N0")</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <span class="text-base font-bold text-slate-900">Total</span>
+                    <span class="text-xl font-extrabold text-indigo-600">
+                        Rp @grandTotal.ToString("N0")
+                    </span>
+                </div>
+
+                <a asp-controller="Checkout" asp-action="Index"
+                   class="block w-full text-center rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition">
+                    Proceed to Checkout
+                </a>
+
+                <p class="text-center text-xs text-slate-400">
+                    Stock availability is automatically verified when updating quantities.
+                </p>
+            </aside>
+        </div>
+    }
+</div>

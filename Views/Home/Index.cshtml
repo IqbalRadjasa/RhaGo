@@ -1,8 +1,183 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model RhaGo.Models.ViewModels.HomeIndexViewModel
+@{
+    ViewData["Title"] = "Storefront";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Hero + Search -->
+    <section
+        class="rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-10 sm:px-10 text-white shadow-sm">
+        <div class="max-w-2xl space-y-4">
+            <span
+                class="inline-flex items-center rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-200 ring-1 ring-inset ring-indigo-400/30">
+                RhaGo Official Catalog
+            </span>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                Find quality products for your daily setup.
+            </h1>
+            <p class="text-sm sm:text-base text-slate-300">
+                Browse curated items across @Model.Categories.Count categories with transparent IDR pricing.
+            </p>
+        </div>
+    </section>
+
+    @if (Model.FeaturedProducts.Any() && Model.SelectedCategoryId is null && string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <section class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold tracking-tight text-slate-900">Featured Products</h2>
+                    <p class="text-xs sm:text-sm text-slate-500">Highlighted picks from RhaGo</p>
+                </div>
+                <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                    Top @Model.FeaturedProducts.Count
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                @foreach (var product in Model.FeaturedProducts)
+                {
+                    <article
+                        class="group flex flex-col justify-between rounded-2xl bg-white ring-1 ring-indigo-100 shadow-xs hover:shadow-md hover:ring-indigo-300 transition overflow-hidden">
+                        <div class="relative h-36 bg-slate-100 overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name"
+                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+                            }
+                            else
+                            {
+                                <div class="h-full w-full flex items-center justify-center text-2xl font-extrabold text-indigo-300">
+                                    @product.Name.Substring(0, 1).ToUpperInvariant()
+                                </div>
+                            }
+                            <span
+                                class="absolute top-2.5 left-2.5 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                                Featured
+                            </span>
+                        </div>
+
+                        <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-900 line-clamp-1">@product.Name</h3>
+                                <p class="mt-1 text-sm font-bold text-slate-900">Rp @product.Price.ToString("N0")</p>
+                            </div>
+
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                               class="block text-center rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-600 transition">
+                                View Details
+                            </a>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Category Filter Pills -->
+    <section class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            <a asp-controller="Home" asp-action="Index" asp-route-search="@Model.Search"
+               class="rounded-full px-4 py-1.5 text-sm font-medium transition whitespace-nowrap @(Model.SelectedCategoryId is null ? "bg-indigo-600 text-white shadow-sm" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50")">
+                All Products
+            </a>
+
+            @foreach (var category in Model.Categories)
+            {
+                var isSelected = Model.SelectedCategoryId == category.Id;
+                <a asp-controller="Home" asp-action="Index" asp-route-categoryId="@category.Id"
+                   asp-route-search="@Model.Search"
+                   class="rounded-full px-4 py-1.5 text-sm font-medium transition whitespace-nowrap @(isSelected ? "bg-indigo-600 text-white shadow-sm" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50")">
+                    @category.Name
+                </a>
+            }
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-500">
+            Showing <strong class="font-semibold text-slate-800">@Model.Products.Count</strong> item(s)
+        </p>
+    </section>
+
+    <!-- Product Grid -->
+    @if (!Model.Products.Any())
+    {
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200">
+            <h2 class="text-base font-semibold text-slate-900">No products found</h2>
+            <p class="mt-1 text-sm text-slate-500">
+                Try clearing your search or selecting a different category.
+            </p>
+            <a asp-controller="Home" asp-action="Index"
+               class="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+                Reset Filters
+            </a>
+        </div>
+    }
+    else
+    {
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            @foreach (var product in Model.Products)
+            {
+                var inStock = product.Stock > 0;
+                <article
+                    class="group flex flex-col justify-between rounded-2xl bg-white ring-1 ring-slate-200 shadow-sm hover:shadow-md hover:ring-indigo-300 transition overflow-hidden">
+                    <!-- Placeholder Visual Header (swap for <img> once product images are added) -->
+                    <div
+                        class="relative h-44 bg-gradient-to-br from-slate-100 to-indigo-50 flex items-center justify-center border-b border-slate-100">
+                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl" alt="@product.Name"
+                                 class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+                        }
+                        else
+                        {
+                            <span class="text-3xl font-extrabold tracking-tight text-indigo-300 select-none">
+                                @product.Name.Substring(0, 1).ToUpperInvariant()
+                            </span>
+                        }
+
+                        @if (product.Category is not null)
+                        {
+                            <span
+                                class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
+                                @product.Category.Name
+                            </span>
+                        }
+
+                        <span
+                            class="absolute top-3 right-3 rounded-full px-2.5 py-0.5 text-xs font-medium @(inStock ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700")">
+                            @(inStock ? $"{product.Stock} in stock" : "Out of stock")
+                        </span>
+                    </div>
+
+                    <!-- Card Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-1.5">
+                            <h2
+                                class="text-base font-semibold text-slate-900 group-hover:text-indigo-600 transition line-clamp-1">
+                                @product.Name
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 min-h-[2.5rem]">
+                                @(string.IsNullOrWhiteSpace(product.Description) ? "No description provided." :
+                        product.Description)
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[11px] uppercase tracking-wider text-slate-400">Price</span>
+                                <span class="text-base font-bold text-slate-900">
+                                    Rp @product.Price.ToString("N0")
+                                </span>
+                            </div>
+
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                               class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-600 transition">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </section>
+    }
 </div>

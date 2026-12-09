@@ -1,0 +1,103 @@
+@model RhaGo.Models.Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var badgeClasses = Model.Status switch
+    {
+        "Paid" or "Completed" => "bg-emerald-50 text-emerald-700 ring-emerald-200",
+        "Shipped" => "bg-sky-50 text-sky-700 ring-sky-200",
+        "Cancelled" => "bg-rose-50 text-rose-700 ring-rose-200",
+        _ => "bg-amber-50 text-amber-800 ring-amber-200"
+    };
+}
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Top Back Link -->
+    <div>
+        <a asp-controller="Orders" asp-action="Index"
+           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            &larr; Back to My Orders
+        </a>
+    </div>
+
+    <!-- Order Header Card -->
+    <div class="rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="space-y-1">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Order Details</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">@Model.OrderNumber</h1>
+            <p class="text-sm text-slate-500">
+                Placed on @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+            </p>
+        </div>
+
+        <span class="inline-flex self-start sm:self-center items-center rounded-full px-3.5 py-1 text-xs font-semibold ring-1 @badgeClasses">
+            @Model.Status
+        </span>
+    </div>
+
+    <!-- Shipping & Items Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Delivery Information -->
+        <div class="md:col-span-5 rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs space-y-4">
+            <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">Delivery Details</h2>
+
+            <dl class="space-y-3 text-sm">
+                <div>
+                    <dt class="text-xs font-medium text-slate-400">Recipient</dt>
+                    <dd class="font-semibold text-slate-900">@Model.RecipientName</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-medium text-slate-400">Phone Number</dt>
+                    <dd class="text-slate-700">@Model.PhoneNumber</dd>
+                </div>
+                <div>
+                    <dt class="text-xs font-medium text-slate-400">Shipping Address</dt>
+                    <dd class="text-slate-700 whitespace-pre-line">@Model.ShippingAddress</dd>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div>
+                        <dt class="text-xs font-medium text-slate-400">Notes</dt>
+                        <dd class="text-slate-600 whitespace-pre-line">@Model.Notes</dd>
+                    </div>
+                }
+            </dl>
+        </div>
+
+        <!-- Purchased Items -->
+        <div class="md:col-span-7 rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs space-y-4">
+            <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3">
+                Items (@Model.OrderItems.Sum(i => i.Quantity))
+            </h2>
+
+            <div class="divide-y divide-slate-100">
+                @foreach (var item in Model.OrderItems)
+                {
+                    <div class="py-3.5 flex items-center justify-between gap-4">
+                        <div class="min-w-0">
+                            <a asp-controller="Home"
+                               asp-action="Details"
+                               asp-route-id="@item.ProductId"
+                               class="block text-sm font-semibold text-slate-900 hover:text-indigo-600 transition truncate">
+                                @item.ProductName
+                            </a>
+                            <p class="text-xs text-slate-500">
+                                @item.Quantity &times; Rp @item.UnitPrice.ToString("N0")
+                            </p>
+                        </div>
+
+                        <span class="text-sm font-bold text-slate-900 whitespace-nowrap">
+                            Rp @item.Subtotal.ToString("N0")
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <div class="flex items-center justify-between border-t border-slate-200 pt-4">
+                <span class="text-base font-bold text-slate-900">Grand Total</span>
+                <span class="text-xl font-extrabold text-indigo-600">
+                    Rp @Model.TotalAmount.ToString("N0")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

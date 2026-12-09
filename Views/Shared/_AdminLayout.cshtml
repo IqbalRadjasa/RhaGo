@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RhaGo Admin</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-slate-100 text-slate-900 antialiased">
     @{
         var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -23,7 +25,8 @@
             <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800">
                 <a asp-controller="Admin" asp-action="Index" class="flex items-center gap-2">
                     <span class="text-xl font-extrabold tracking-tight text-indigo-400">RhaGo</span>
-                    <span class="text-xs font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">
+                    <span
+                        class="text-xs font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">
                         Admin
                     </span>
                 </a>
@@ -39,13 +42,13 @@
                     <span>Dashboard</span>
                 </a>
 
-                <a asp-controller="AdminProducts" asp-action="Index"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition @(currentController == "AdminProducts" ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white")">
+                <a asp-controller="Products" asp-action="Index"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition @(currentController == "Products" ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white")">
                     <span>Products</span>
                 </a>
 
-                <a asp-controller="AdminCategories" asp-action="Index"
-                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition @(currentController == "AdminCategories" ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white")">
+                <a asp-controller="Categories" asp-action="Index"
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition @(currentController == "Categories" ? "bg-indigo-600 text-white" : "text-slate-300 hover:bg-slate-800 hover:text-white")">
                     <span>Categories</span>
                 </a>
 
@@ -67,12 +70,14 @@
         <!-- Main Column (Header + Content) -->
         <div class="flex-1 flex flex-col min-w-0">
             <!-- Top Header -->
-            <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-10">
+            <header
+                class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-10">
                 <div class="flex items-center gap-3">
                     <button type="button" onclick="toggleSidebar()"
                             class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
                     <h1 class="text-lg font-semibold text-slate-800 truncate">
@@ -111,4 +116,5 @@
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

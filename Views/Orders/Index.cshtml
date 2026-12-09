@@ -1,0 +1,147 @@
+@model IEnumerable<RhaGo.Models.Order>
+@{
+    ViewData["Title"] = "My Orders";
+    var orders = Model.ToList();
+    var selectedStatus = ViewData["SelectedStatus"]?.ToString() ?? "All";
+    var statuses = new[] { "All", "Pending", "Paid", "Shipped", "Completed", "Cancelled" };
+}
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">My Orders</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Track your purchase history and order delivery details.
+            </p>
+        </div>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            &larr; Continue Shopping
+        </a>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+        @foreach (var status in statuses)
+        {
+            var isActive = selectedStatus.Equals(status, StringComparison.OrdinalIgnoreCase);
+            var pillClass = isActive
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50";
+
+            <a asp-controller="Orders"
+               asp-action="Index"
+               asp-route-status="@(status == "All" ? null : status)"
+               class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition @pillClass">
+                @status
+            </a>
+        }
+    </div>
+
+    @if (!orders.Any())
+    {
+        <!-- Empty State -->
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200 shadow-xs space-y-4">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+                </svg>
+            </div>
+            <div class="space-y-1">
+                <h2 class="text-base font-semibold text-slate-900">
+                    @(selectedStatus == "All" ? "You haven't placed any orders yet" : $"No {selectedStatus.ToLowerInvariant()} orders found")
+                </h2>
+                <p class="text-sm text-slate-500">
+                    @(selectedStatus == "All"
+                        ? "When you complete checkout, your orders will appear here."
+                        : "Try switching to another status filter or browse the store.")
+                </p>
+            </div>
+            <div class="pt-2">
+                <a asp-controller="Home" asp-action="Index"
+                   class="inline-flex rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+                    Browse Products
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Orders List -->
+        <div class="space-y-4">
+            @foreach (var order in orders)
+            {
+                var badgeClasses = order.Status switch
+                {
+                    "Paid" or "Completed" => "bg-emerald-50 text-emerald-700 ring-emerald-200",
+                    "Shipped" => "bg-sky-50 text-sky-700 ring-sky-200",
+                    "Cancelled" => "bg-rose-50 text-rose-700 ring-rose-200",
+                    _ => "bg-amber-50 text-amber-800 ring-amber-200"
+                };
+
+                var totalQty = order.OrderItems.Sum(i => i.Quantity);
+                var firstItem = order.OrderItems.FirstOrDefault();
+                var remainingCount = order.OrderItems.Count - 1;
+
+                <div class="rounded-2xl bg-white p-5 sm:p-6 ring-1 ring-slate-200 shadow-xs space-y-4">
+                    <!-- Top Row: Order Number, Date, Status -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <span class="text-sm font-bold text-slate-900">@order.OrderNumber</span>
+                            <span class="text-xs text-slate-500">
+                                @order.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")
+                            </span>
+                        </div>
+
+                        <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 @badgeClasses">
+                            @order.Status
+                        </span>
+                    </div>
+
+                    <!-- Middle Row: Items Preview & Total -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1 min-w-0">
+                            @if (firstItem is not null)
+                            {
+                                <p class="text-sm font-semibold text-slate-900 truncate">
+                                    @firstItem.ProductName
+                                    <span class="font-normal text-slate-500">&times; @firstItem.Quantity</span>
+                                </p>
+                            }
+                            @if (remainingCount > 0)
+                            {
+                                <p class="text-xs text-slate-500">
+                                    + @remainingCount more product(s) (@totalQty total items)
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="text-xs text-slate-500">
+                                    Recipient: <span class="font-medium text-slate-700">@order.RecipientName</span>
+                                </p>
+                            }
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-5 pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                            <div class="sm:text-right">
+                                <p class="text-xs text-slate-400">Total Amount</p>
+                                <p class="text-base font-extrabold text-indigo-600">
+                                    Rp @order.TotalAmount.ToString("N0")
+                                </p>
+                            </div>
+
+                            <a asp-controller="Orders"
+                               asp-action="Details"
+                               asp-route-id="@order.Id"
+                               class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

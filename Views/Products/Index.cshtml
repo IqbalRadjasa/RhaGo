@@ -1,0 +1,205 @@
+@model IEnumerable<RhaGo.Models.Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Products";
+    var products = Model.ToList();
+    var selectedStatus = ViewData["SelectedStatus"]?.ToString() ?? "All";
+    var selectedCategoryId = ViewData["SelectedCategoryId"] as int?;
+    var searchTerm = ViewData["SearchTerm"]?.ToString() ?? string.Empty;
+    var categories = ViewData["Categories"] as IEnumerable<RhaGo.Models.Category>
+        ?? Enumerable.Empty<RhaGo.Models.Category>();
+    var statusTabs = new[] { "All", "Active", "Draft" };
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Product Management</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Manage catalog items, stock levels, and IDR pricing.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <span class="text-sm font-medium text-slate-500">
+                Showing <span class="font-bold text-slate-900">@products.Count</span> product(s)
+            </span>
+            <a asp-controller="Products" asp-action="Create"
+               class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition shrink-0">
+                + Add Product
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    @if (TempData["Success"] is string successMsg)
+    {
+        <div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+            @successMsg
+        </div>
+    }
+    @if (TempData["Error"] is string errorMsg)
+    {
+        <div class="rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800 ring-1 ring-rose-200">
+            @errorMsg
+        </div>
+    }
+
+    <!-- Filter Tabs & Search -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            @foreach (var tab in statusTabs)
+            {
+                var isActive = selectedStatus.Equals(tab, StringComparison.OrdinalIgnoreCase);
+                var tabClass = isActive
+                    ? "bg-indigo-600 text-white shadow-xs"
+                    : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50";
+
+                <a asp-controller="Products"
+                   asp-action="Index"
+                   asp-route-status="@(tab == "All" ? null : tab)"
+                   asp-route-categoryId="@selectedCategoryId"
+                   asp-route-search="@(string.IsNullOrWhiteSpace(searchTerm) ? null : searchTerm)"
+                   class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition @tabClass">
+                    @tab
+                </a>
+            }
+        </div>
+
+        <form asp-controller="Products" asp-action="Index" method="get"
+              class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
+            @if (!string.Equals(selectedStatus, "All", StringComparison.OrdinalIgnoreCase))
+            {
+                <input type="hidden" name="status" value="@selectedStatus" />
+            }
+
+            <select name="categoryId"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                <option value="">All Categories</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat.Id" selected="@(selectedCategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+
+            <input type="text"
+                   name="search"
+                   value="@searchTerm"
+                   placeholder="Search product or category..."
+                   class="w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+
+            <button type="submit"
+                    class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer shrink-0">
+                Search
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(searchTerm)
+                || !string.Equals(selectedStatus, "All", StringComparison.OrdinalIgnoreCase)
+                || (selectedCategoryId.HasValue && selectedCategoryId.Value > 0))
+            {
+                <a asp-controller="Products" asp-action="Index"
+                   class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition shrink-0">
+                    Reset
+                </a>
+            }
+        </form>
+    </div>
+
+    @if (!products.Any())
+    {
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200 shadow-xs space-y-2">
+            <h2 class="text-base font-semibold text-slate-900">No products match your filter</h2>
+            <p class="text-sm text-slate-500">Try clearing the search query, changing category, or adding a new product.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-4 py-3.5">Product</th>
+                            <th class="px-4 py-3.5">Category</th>
+                            <th class="px-4 py-3.5">Price</th>
+                            <th class="px-4 py-3.5">Stock</th>
+                            <th class="px-4 py-3.5">Status</th>
+                            <th class="px-4 py-3.5 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach (var item in products)
+                        {
+                            var badgeClasses = item.IsActive
+                                ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+                                : "bg-slate-100 text-slate-600 ring-slate-200";
+
+                            var stockClasses = item.Stock <= 0
+                                ? "text-rose-600 font-bold"
+                                : item.Stock <= 5
+                                    ? "text-amber-700 font-semibold"
+                                    : "text-slate-700 font-medium";
+
+                            <tr class="hover:bg-slate-50/70 transition">
+                                <td class="px-4 py-3.5">
+                                    <div class="flex items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl"
+                                                 alt="@item.Name"
+                                                 class="h-10 w-10 rounded-lg object-cover ring-1 ring-slate-200 shrink-0" />
+                                        }
+                                        else
+                                        {
+                                            <div class="h-10 w-10 rounded-lg bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-400 shrink-0">
+                                                @item.Name.Substring(0, 1).ToUpperInvariant()
+                                            </div>
+                                        }
+                                        <span class="font-bold text-slate-900">@item.Name</span>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                                    @(item.Category?.Name ?? "-")
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap font-bold text-indigo-600">
+                                    Rp @item.Price.ToString("N0")
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap @stockClasses">
+                                    @item.Stock @(item.Stock <= 0 ? "(Out)" : "")
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap">
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 @badgeClasses">
+                                        @(item.IsActive ? "Active" : "Draft")
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3.5 whitespace-nowrap text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a asp-controller="Products"
+                                           asp-action="Edit"
+                                           asp-route-id="@item.Id"
+                                           class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                                            Edit
+                                        </a>
+                                        <form asp-controller="Products"
+                                              asp-action="Delete"
+                                              asp-route-id="@item.Id"
+                                              method="post"
+                                              class="inline"
+                                              onsubmit="return confirm('Delete product &quot;@item.Name&quot;?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit"
+                                                    class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 transition cursor-pointer">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

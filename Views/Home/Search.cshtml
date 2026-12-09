@@ -1,0 +1,90 @@
+@model IEnumerable<RhaGo.Models.Product>
+@{
+    ViewData["Title"] = "Search Results";
+    var searchQuery = ViewBag.SearchQuery as string ?? string.Empty;
+    var results = Model.ToList();
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+                @if (!string.IsNullOrWhiteSpace(searchQuery))
+                {
+                    <span>Search results for "<span class="text-indigo-600">@searchQuery</span>"</span>
+                }
+                else
+                {
+                    <span>All Products</span>
+                }
+            </h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Found <strong class="font-semibold text-slate-800">@results.Count</strong> matching active product(s)
+            </p>
+        </div>
+
+        <a asp-controller="Home" asp-action="Index"
+           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            &larr; Back to Storefront
+        </a>
+    </div>
+
+    @if (!results.Any())
+    {
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200">
+            <h2 class="text-base font-semibold text-slate-900">No matching products</h2>
+            <p class="mt-1 text-sm text-slate-500">Try another keyword or browse all products on the home page.</p>
+            <a asp-controller="Home" asp-action="Index"
+               class="mt-4 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+                Browse Storefront
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            @foreach (var product in results)
+            {
+                <article class="group flex flex-col justify-between rounded-2xl bg-white ring-1 ring-slate-200 shadow-xs hover:shadow-md hover:ring-indigo-300 transition overflow-hidden">
+                    <div class="relative h-44 bg-slate-100 overflow-hidden">
+                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl"
+                                 alt="@product.Name"
+                                 class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+                        }
+                        else
+                        {
+                            <div class="h-full w-full flex items-center justify-center text-3xl font-extrabold text-indigo-300">
+                                @product.Name.Substring(0, 1).ToUpperInvariant()
+                            </div>
+                        }
+                        @if (product.Category is not null)
+                        {
+                            <span class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
+                                @product.Category.Name
+                            </span>
+                        }
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-1">
+                            <h2 class="text-base font-semibold text-slate-900 line-clamp-1">@product.Name</h2>
+                            <p class="text-xs sm:text-sm text-slate-500 line-clamp-2">
+                                @(string.IsNullOrWhiteSpace(product.Description) ? "No description provided." : product.Description)
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <span class="text-base font-bold text-slate-900">Rp @product.Price.ToString("N0")</span>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                               class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-600 transition">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

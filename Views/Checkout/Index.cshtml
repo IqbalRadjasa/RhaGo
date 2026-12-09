@@ -1,0 +1,141 @@
+@model RhaGo.ViewModels.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var totalItems = Model.CartItems.Sum(i => i.Quantity);
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Checkout</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Enter your delivery details to complete your order.
+            </p>
+        </div>
+
+        <a asp-controller="Cart" asp-action="Index"
+           class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+            &larr; Back to Cart
+        </a>
+    </div>
+
+    <form asp-controller="Checkout" asp-action="Index" method="post" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        @Html.AntiForgeryToken()
+
+        <!-- Left: Shipping Form -->
+        <div class="lg:col-span-7 rounded-2xl bg-white p-6 sm:p-8 ring-1 ring-slate-200 shadow-xs space-y-5">
+            <h2 class="text-lg font-bold text-slate-900">Shipping Information</h2>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ErrorCount > 0)
+            {
+                <div asp-validation-summary="ModelOnly"
+                     class="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-200 space-y-1">
+                </div>
+            }
+
+            <div class="space-y-1.5">
+                <label asp-for="RecipientName" class="block text-sm font-medium text-slate-700"></label>
+                <input asp-for="RecipientName"
+                       placeholder="Full name of recipient"
+                       class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                <span asp-validation-for="RecipientName" class="text-xs text-rose-600"></span>
+            </div>
+
+            <div class="space-y-1.5">
+                <label asp-for="PhoneNumber" class="block text-sm font-medium text-slate-700"></label>
+                <input asp-for="PhoneNumber"
+                       placeholder="e.g., 081234567890"
+                       class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+                <span asp-validation-for="PhoneNumber" class="text-xs text-rose-600"></span>
+            </div>
+
+            <div class="space-y-1.5">
+                <label asp-for="ShippingAddress" class="block text-sm font-medium text-slate-700"></label>
+                <textarea asp-for="ShippingAddress"
+                          rows="3"
+                          placeholder="Street address, district/kecamatan, city/kabupaten, postal code"
+                          class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                <span asp-validation-for="ShippingAddress" class="text-xs text-rose-600"></span>
+            </div>
+
+            <div class="space-y-1.5">
+                <label asp-for="Notes" class="block text-sm font-medium text-slate-700">
+                    Order Notes <span class="text-xs font-normal text-slate-400">(Optional)</span>
+                </label>
+                <textarea asp-for="Notes"
+                          rows="2"
+                          placeholder="Delivery instructions or landmark details..."
+                          class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                <span asp-validation-for="Notes" class="text-xs text-rose-600"></span>
+            </div>
+        </div>
+
+        <!-- Right: Order Summary & Submit -->
+        <aside class="lg:col-span-5 rounded-2xl bg-white p-6 ring-1 ring-slate-200 shadow-xs space-y-5">
+            <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
+
+            <div class="divide-y divide-slate-100 max-h-80 overflow-y-auto pr-1">
+                @foreach (var item in Model.CartItems)
+                {
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="h-12 w-12 rounded-lg bg-slate-100 overflow-hidden shrink-0 ring-1 ring-slate-200/70">
+                                @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl"
+                                         alt="@item.ProductName"
+                                         class="h-full w-full object-cover" />
+                                }
+                                else
+                                {
+                                    <div class="h-full w-full flex items-center justify-center text-sm font-extrabold text-indigo-300">
+                                        @item.ProductName.Substring(0, 1).ToUpperInvariant()
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-900 truncate">@item.ProductName</p>
+                                <p class="text-xs text-slate-500">
+                                    @item.Quantity &times; Rp @item.UnitPrice.ToString("N0")
+                                </p>
+                            </div>
+                        </div>
+
+                        <span class="text-sm font-semibold text-slate-900 whitespace-nowrap">
+                            Rp @item.Subtotal.ToString("N0")
+                        </span>
+                    </div>
+                }
+            </div>
+
+            <div class="space-y-2 text-sm border-t border-slate-100 pt-4">
+                <div class="flex items-center justify-between text-slate-600">
+                    <span>Total Items</span>
+                    <span class="font-medium text-slate-900">@totalItems item(s)</span>
+                </div>
+                <div class="flex items-center justify-between text-slate-600">
+                    <span>Shipping</span>
+                    <span class="font-medium text-emerald-700">Calculated / Included</span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+                <span class="text-base font-bold text-slate-900">Grand Total</span>
+                <span class="text-xl font-extrabold text-indigo-600">
+                    Rp @Model.GrandTotal.ToString("N0")
+                </span>
+            </div>
+
+            <button type="submit"
+                    class="w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 transition cursor-pointer">
+                Place Order
+            </button>
+        </aside>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
