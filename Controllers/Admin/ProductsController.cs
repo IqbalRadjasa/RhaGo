@@ -97,6 +97,8 @@ public class ProductsController : Controller
     private async Task LoadCategoriesAsync(int? selectedId = null)
     {
         var categories = await _context.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive || (selectedId.HasValue && c.Id == selectedId.Value))
             .OrderBy(c => c.Name)
             .ToListAsync();
 

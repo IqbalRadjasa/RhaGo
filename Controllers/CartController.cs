@@ -30,7 +30,11 @@ public class CartController : Controller
     {
         var product = await _context.Products
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == productId && p.IsActive);
+            .Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == productId
+                                  && p.IsActive
+                                  && p.Category != null
+                                  && p.Category.IsActive);
 
         if (product is null)
         {
@@ -89,7 +93,11 @@ public class CartController : Controller
 
         var product = await _context.Products
             .AsNoTracking()
-            .FirstOrDefaultAsync(p => p.Id == productId && p.IsActive);
+            .Include(p => p.Category)
+            .FirstOrDefaultAsync(p => p.Id == productId
+                                  && p.IsActive
+                                  && p.Category != null
+                                  && p.Category.IsActive);
 
         if (product is null || product.Stock <= 0)
         {
@@ -104,7 +112,7 @@ public class CartController : Controller
         _cartService.SaveCart(cart);
         return RedirectToAction(nameof(Index));
     }
-
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Remove(int productId)
