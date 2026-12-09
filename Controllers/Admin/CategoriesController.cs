@@ -28,15 +28,44 @@ public class CategoriesController : Controller
 
     [HttpGet("")]
     [HttpGet("Index")]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? status = null, string? search = null)
     {
-        var categories = await _context.Categories
-            .OrderByDescending(p => p.Id)
+        var query = _context.Categories
+            .AsNoTracking()
+            .Include(c => c.Products)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(status) &&
+            !status.Equals("All", StringComparison.OrdinalIgnoreCase))
+        {
+            if (status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(c => c.IsActive);
+            }
+            else if (status.Equals("Inactive", StringComparison.OrdinalIgnoreCase))
+            {
+                query = query.Where(c => !c.IsActive);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(c =>
+                c.Name.Contains(term) ||
+                (c.Slug != null && c.Slug.Contains(term)) ||
+                (c.Description != null && c.Description.Contains(term)));
+        }
+
+        var categories = await query
+            .OrderBy(c => c.Name)
             .ToListAsync();
+
+        ViewData["SelectedStatus"] = string.IsNullOrWhiteSpace(status) ? "All" : status;
+        ViewData["SearchTerm"] = search ?? string.Empty;
 
         return View("~/Views/Categories/Index.cshtml", categories);
     }
-
     [HttpGet]
     public async Task<IActionResult> Create()
     {
