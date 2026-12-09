@@ -1,0 +1,207 @@
+@model IEnumerable<RhaGo.Models.Product>
+@{
+    ViewData["Title"] = "Catalog";
+    var products = Model.ToList();
+    var categories = ViewData["Categories"] as IEnumerable<RhaGo.Models.Category>
+        ?? Enumerable.Empty<RhaGo.Models.Category>();
+    var selectedCategoryId = ViewData["SelectedCategoryId"] as int?;
+    var search = ViewData["Search"]?.ToString() ?? string.Empty;
+    var sort = ViewData["Sort"]?.ToString() ?? "newest";
+    var currentPage = (int)(ViewData["CurrentPage"] ?? 1);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    var totalItems = (int)(ViewData["TotalItems"] ?? products.Count);
+}
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-slate-200 pb-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Product Catalog</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                Browse all available items across RhaGo categories.
+            </p>
+        </div>
+        <p class="text-sm text-slate-500">
+            Showing <span class="font-bold text-slate-900">@products.Count</span> of
+            <span class="font-bold text-slate-900">@totalItems</span> product(s)
+        </p>
+    </div>
+
+    <!-- Category Pills & Search/Sort -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            @{
+                var allActive = !selectedCategoryId.HasValue || selectedCategoryId.Value <= 0;
+            }
+            <a asp-controller="Home"
+               asp-action="Catalog"
+               asp-route-search="@(string.IsNullOrWhiteSpace(search) ? null : search)"
+               asp-route-sort="@sort"
+               class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition @(allActive ? "bg-indigo-600 text-white shadow-xs" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50")">
+                All Categories
+            </a>
+
+            @foreach (var cat in categories)
+            {
+                var isCatActive = selectedCategoryId == cat.Id;
+                <a asp-controller="Home"
+                   asp-action="Catalog"
+                   asp-route-categoryId="@cat.Id"
+                   asp-route-search="@(string.IsNullOrWhiteSpace(search) ? null : search)"
+                   asp-route-sort="@sort"
+                   class="rounded-full px-3.5 py-1.5 text-xs font-semibold transition @(isCatActive ? "bg-indigo-600 text-white shadow-xs" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50")">
+                    @cat.Name
+                </a>
+            }
+        </div>
+
+        <form asp-controller="Home" asp-action="Catalog" method="get"
+              class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
+            @if (selectedCategoryId.HasValue && selectedCategoryId.Value > 0)
+            {
+                <input type="hidden" name="categoryId" value="@selectedCategoryId.Value" />
+            }
+
+            <input type="text"
+                   name="search"
+                   value="@search"
+                   placeholder="Search products..."
+                   class="w-full sm:w-56 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20" />
+
+            <select name="sort"
+                    onchange="this.form.submit()"
+                    class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                <option value="newest" selected="@(sort == "newest")">Newest</option>
+                <option value="price_asc" selected="@(sort == "price_asc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(sort == "price_desc")">Price: High to Low</option>
+                <option value="name" selected="@(sort == "name")">Name: A to Z</option>
+            </select>
+
+            <button type="submit"
+                    class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer shrink-0">
+                Filter
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(search) || (selectedCategoryId.HasValue && selectedCategoryId.Value > 0) || sort != "newest")
+            {
+                <a asp-controller="Home" asp-action="Catalog"
+                   class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition shrink-0">
+                    Reset
+                </a>
+            }
+        </form>
+    </div>
+
+    @if (!products.Any())
+    {
+        <div class="rounded-2xl bg-white p-12 text-center ring-1 ring-slate-200 shadow-xs space-y-3">
+            <h2 class="text-base font-semibold text-slate-900">No products found</h2>
+            <p class="text-sm text-slate-500">Try another category or clear your search filter.</p>
+            <div>
+                <a asp-controller="Home" asp-action="Catalog"
+                   class="inline-flex rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 transition">
+                    Reset Filters
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @foreach (var product in products)
+            {
+                var outOfStock = product.Stock <= 0;
+
+                <div class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-xs overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                    <div>
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                           class="block relative aspect-square bg-slate-100 overflow-hidden">
+                            @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl"
+                                     alt="@product.Name"
+                                     class="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
+                            }
+                            else
+                            {
+                                <div class="h-full w-full flex items-center justify-center text-sm font-semibold text-slate-400">
+                                    No Image
+                                </div>
+                            }
+
+                            @if (outOfStock)
+                            {
+                                <span class="absolute top-3 left-3 rounded-full bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white">
+                                    Out of Stock
+                                </span>
+                            }
+                            else if (product.IsFeatured)
+                            {
+                                <span class="absolute top-3 left-3 rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white">
+                                    Featured
+                                </span>
+                            }
+                        </a>
+
+                        <div class="p-4 space-y-1.5">
+                            @if (product.Category is not null)
+                            {
+                                <p class="text-xs font-medium text-indigo-600">@product.Category.Name</p>
+                            }
+
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                               class="block text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition line-clamp-2">
+                                @product.Name
+                            </a>
+
+                            <p class="text-base font-extrabold text-slate-900 pt-1">
+                                Rp @product.Price.ToString("N0")
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pb-4 pt-2 flex items-center gap-2">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id"
+                           class="flex-1 text-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                            Details
+                        </a>
+
+                        @if (!outOfStock)
+                        {
+                            <form asp-controller="Cart" asp-action="Add" method="post" class="flex-1">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="productId" value="@product.Id" />
+                                <input type="hidden" name="quantity" value="1" />
+                                <button type="submit"
+                                        class="w-full rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition cursor-pointer">
+                                    + Cart
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <div class="flex items-center justify-center gap-2 pt-4">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    var isCurrent = i == currentPage;
+                    <a asp-controller="Home"
+                       asp-action="Catalog"
+                       asp-route-categoryId="@selectedCategoryId"
+                       asp-route-search="@(string.IsNullOrWhiteSpace(search) ? null : search)"
+                       asp-route-sort="@sort"
+                       asp-route-page="@i"
+                       class="rounded-xl px-3.5 py-2 text-xs font-semibold transition @(isCurrent ? "bg-indigo-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50")">
+                        @i
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>

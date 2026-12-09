@@ -156,6 +156,69 @@ public class HomeController : Controller
         return View(product);
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Catalog(
+        int? categoryId = null,
+        string? search = null,
+        string sort = "newest",
+        int page = 1)
+    {
+        const int pageSize = 12;
+        page = Math.Max(1, page);
+
+        var categories = await _context.Categories
+            .AsNoTracking()
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        var query = _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .Where(p => p.IsActive && p.Category != null && p.Category.IsActive);
+
+        if (categoryId.HasValue && categoryId.Value > 0)
+        {
+            query = query.Where(p => p.CategoryId == categoryId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term) ||
+                (p.Description != null && p.Description.Contains(term)) ||
+                (p.Category != null && p.Category.Name.Contains(term)));
+        }
+
+        query = sort switch
+        {
+            "price_asc" => query.OrderBy(p => p.Price).ThenByDescending(p => p.Id),
+            "price_desc" => query.OrderByDescending(p => p.Price).ThenByDescending(p => p.Id),
+            "name" => query.OrderBy(p => p.Name),
+            _ => query.OrderByDescending(p => p.Id)
+        };
+
+        var totalItems = await query.CountAsync();
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+        page = Math.Min(page, totalPages);
+
+        var products = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        ViewData["Categories"] = categories;
+        ViewData["SelectedCategoryId"] = categoryId;
+        ViewData["Search"] = search ?? string.Empty;
+        ViewData["Sort"] = sort;
+        ViewData["CurrentPage"] = page;
+        ViewData["TotalPages"] = totalPages;
+        ViewData["TotalItems"] = totalItems;
+
+        return View(products);
+    }
+    
     public IActionResult Privacy()
     {
         return View();
