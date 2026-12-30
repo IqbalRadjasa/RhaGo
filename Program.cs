@@ -31,6 +31,12 @@ builder.Services.AddSession(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICartService, CartService>();
 
+builder.Services.AddHttpClient("RhaGoApi", client =>
+{
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? throw new InvalidOperationException("ApiSettings:BaseUrl is missing.");
+    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+});
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
